@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SmartWork AI — Productivity Assistant</title>
+<style>
+:root{--bg:#f4f7fb;--card:#fff;--text:#172033;--muted:#687386;--primary:#4f46e5;--border:#e3e8f0;--good:#16834b;--danger:#c73d4b}
+*{box-sizing:border-box} body{margin:0;font-family:Inter,system-ui,Arial,sans-serif;background:var(--bg);color:var(--text)}
+header{background:#111827;color:#fff;padding:24px 6%;display:flex;justify-content:space-between;align-items:center;gap:20px}
+.logo{font-size:22px;font-weight:800}.tag{font-size:13px;color:#cbd5e1}
+main{max-width:1180px;margin:28px auto;padding:0 18px}.hero{margin-bottom:20px}.hero h1{margin:0 0 7px;font-size:30px}.hero p{margin:0;color:var(--muted)}
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:20px 0}
+.tab{border:1px solid var(--border);background:var(--card);padding:14px;border-radius:12px;cursor:pointer;font-weight:700}.tab.active{background:var(--primary);color:#fff;border-color:var(--primary)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}.card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:20px;box-shadow:0 4px 18px #17203308}
+label{display:block;font-size:13px;font-weight:700;margin:13px 0 7px}input,select,textarea{width:100%;padding:12px;border:1px solid var(--border);border-radius:10px;font:inherit;background:#fff}textarea{min-height:170px;resize:vertical}
+button{border:0;border-radius:10px;padding:12px 16px;font-weight:800;cursor:pointer}.primary{background:var(--primary);color:#fff}.secondary{background:#eef2ff;color:#3730a3}.danger{background:#fff1f2;color:var(--danger)}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:15px}.output{white-space:pre-wrap;line-height:1.6;min-height:240px;background:#f8fafc;border:1px dashed #cbd5e1;border-radius:12px;padding:16px}
+.hidden{display:none}.chips{display:flex;gap:7px;flex-wrap:wrap;margin-top:8px}.chip{background:#eef2ff;color:#3730a3;border-radius:999px;padding:6px 10px;font-size:12px;font-weight:700}
+.task{border:1px solid var(--border);border-radius:10px;padding:11px;margin:8px 0;background:#fff}.task strong{display:block}.priority-high{border-left:5px solid #dc2626}.priority-medium{border-left:5px solid #f59e0b}.priority-low{border-left:5px solid #16a34a}
+.small{font-size:12px;color:var(--muted)}.status{margin-top:10px;font-size:12px;color:var(--muted)}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:30px}
+@media(max-width:800px){.grid{grid-template-columns:1fr}.tabs{grid-template-columns:1fr}.hero h1{font-size:25px}}
+</style>
+</head>
+<body>
+<header><div class="logo">SmartWork AI</div><div class="tag">Email • Meetings • Tasks</div></header>
+<main>
+<section class="hero"><h1>AI Productivity Assistant</h1><p>Generate professional emails, summarize meetings, and build prioritized schedules.</p></section>
+
+<div class="tabs">
+<button class="tab active" onclick="showTab('email',this)">📧 Smart Email</button>
+<button class="tab" onclick="showTab('meeting',this)">📝 Meeting Notes</button>
+<button class="tab" onclick="showTab('tasks',this)">📅 Task Planner</button>
+</div>
+
+<section id="email" class="grid">
+<div class="card">
+<h2>Smart Email Generator</h2>
+<label>Audience</label><select id="audience"><option>Client</option><option>Manager</option><option>Team</option></select>
+<label>Tone</label><select id="tone"><option>Formal</option><option>Informal</option><option>Persuasive</option></select>
+<label>Context / request</label><textarea id="emailContext" placeholder="Example: Tell my manager that the project will be delayed by two days because we are waiting for the client information."></textarea>
+<div class="actions"><button class="primary" onclick="generateEmail()">Generate Email</button><button class="secondary" onclick="copyOutput('emailOutput')">Copy</button></div>
+</div>
+<div class="card"><h2>Generated Email</h2><div id="emailOutput" class="output">Your generated email will appear here.</div></div>
+</section>
+
+<section id="meeting" class="grid hidden">
+<div class="card">
+<h2>Meeting Notes Summarizer</h2>
+<label>Paste lengthy meeting notes</label>
+<textarea id="meetingNotes" placeholder="Paste meeting notes here. Include names, decisions, deadlines and tasks where available."></textarea>
+<div class="actions"><button class="primary" onclick="summarizeMeeting()">Summarize Meeting</button><button class="secondary" onclick="copyOutput('meetingOutput')">Copy</button></div>
+</div>
+<div class="card"><h2>Structured Summary</h2><div id="meetingOutput" class="output">Your summary will appear here.</div></div>
+</section>
+
+<section id="tasks" class="grid hidden">
+<div class="card">
+<h2>AI Task Planner</h2>
+<label>Tasks (one per line)</label>
+<textarea id="taskInput" placeholder="Finish presentation - Friday - 120 min
+Reply to client - Today - 30 min
+Study for exam - Thursday - 90 min
+Review emails - Friday - 20 min"></textarea>
+<label>Planning period</label><select id="period"><option>Daily</option><option>Weekly</option></select>
+<label>Available hours per day</label><input id="hours" type="number" value="6" min="1" max="16">
+<div class="actions"><button class="primary" onclick="planTasks()">Build Plan</button><button class="secondary" onclick="copyOutput('taskOutput')">Copy</button></div>
+</div>
+<div class="card"><h2>Prioritized Schedule</h2><div id="taskOutput" class="output">Your schedule will appear here.</div></div>
+</section>
+
+<footer>SmartWork AI prototype. For production deployment, connect the interface to a secure server-side AI API.</footer>
+</main>
+
+<script>
+function showTab(id,btn){
+ document.querySelectorAll('section[id]').forEach(x=>x.classList.add('hidden'));
+ document.getElementById(id).classList.remove('hidden');
+ document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active')); btn.classList.add('active');
+}
+function copyOutput(id){navigator.clipboard?.writeText(document.getElementById(id).innerText);}
+
+function generateEmail(){
+ const a=document.getElementById('audience').value,t=document.getElementById('tone').value,c=document.getElementById('emailContext').value.trim();
+ if(!c){alert('Enter the email context first.');return}
+ let greeting=a==='Client'?'Dear Client,':a==='Manager'?'Dear Manager,':'Hi Team,';
+ let close=t==='Formal'?'Kind regards,':'Best regards,';
+ let subject=c.split(/[.!?]/)[0].slice(0,65)||'Regarding our discussion';
+ let intro=t==='Persuasive'?'I am writing to propose the following and would appreciate your consideration.':t==='Informal'?'I wanted to give you a quick update.':'I am writing to provide an update regarding the matter below.';
+ let body=`${greeting}\n\n${intro}\n\n${c}\n\nPlease let me know if you have any questions or if you would like to discuss this further.`;
+ if(a==='Team') body=`${greeting}\n\n${intro}\n\n${c}\n\nPlease keep the team updated on any changes and let me know if support is required.`;
+ if(t==='Persuasive') body=`${greeting}\n\n${intro}\n\n${c}\n\nI believe this approach will help us achieve the desired outcome efficiently. I would appreciate your approval and feedback so we can proceed.\n\nPlease let me know your thoughts.`;
+ document.getElementById('emailOutput').innerText=`Subject: ${subject}\n\n${body}\n\n${close}`;
+}
+
+function summarizeMeeting(){
+ const n=document.getElementById('meetingNotes').value.trim(); if(!n){alert('Paste meeting notes first.');return}
+ const sentences=n.split(/(?<=[.!?])\s+|\n+/).map(x=>x.trim()).filter(Boolean);
+ const decisions=sentences.filter(x=>/decided|agreed|approved|decision|resolved/i.test(x));
+ const actions=sentences.filter(x=>/action|task|responsible|assigned|will |must |need to|follow up|complete/i.test(x));
+ const deadlines=sentences.filter(x=>/deadline|due|by |before |tomorrow|today|monday|tuesday|wednesday|thursday|friday|saturday|sunday|\b\d{1,2}[\/-]\d{1,2}\b/i.test(x));
+ const key=sentences.slice(0,Math.min(5,sentences.length));
+ document.getElementById('meetingOutput').innerText=
+`MEETING SUMMARY
+${key.slice(0,3).join(' ')}\n\nKEY POINTS
+• ${key.join('\n• ')}
+
+DECISIONS
+• ${(decisions.length?decisions:['No explicit decisions detected.']).join('\n• ')}
+
+ACTION ITEMS
+• ${(actions.length?actions:['No explicit action items detected.']).join('\n• ')}
+
+DEADLINES & RESPONSIBILITIES
+• ${(deadlines.length?deadlines:['No explicit deadlines detected.']).join('\n• ')}`;
+}
+
+function planTasks(){
+ const raw=document.getElementById('taskInput').value.trim(); if(!raw){alert('Enter tasks first.');return}
+ const hours=Number(document.getElementById('hours').value)||6, period=document.getElementById('period').value;
+ const tasks=raw.split('\n').map((line,i)=>{
+   const parts=line.split(/\s*-\s*/); const name=parts[0].trim(); const due=(parts[1]||'No deadline').trim(); const mins=parseInt((parts[2]||'30').match(/\d+/)?.[0]||30);
+   const urgent=/today|tomorrow|urgent|asap/i.test(due)?3:/monday|tuesday|wednesday|thursday|friday|saturday|sunday/i.test(due)?2:1;
+   const important=/client|exam|assignment|presentation|project|deadline|submit|manager/i.test(name)?3:2;
+   return {name,due,mins,score:urgent+important,urgent,important};
+ }).sort((a,b)=>b.score-a.score||a.mins-b.mins);
+ let remaining=hours*60, day=1, out=`${period.toUpperCase()} AI PLAN\n\nPRIORITY ORDER\n`;
+ tasks.forEach((x,i)=>{out+=`${i+1}. ${x.name} — ${x.due} — ${x.mins} min — ${x.score>=5?'HIGH':x.score>=4?'MEDIUM':'LOW'} priority\n`});
+ out+=`\nSCHEDULE\n`;
+ tasks.forEach(x=>{
+   if(x.mins>remaining){day++;remaining=hours*60;out+=`\nDay ${day}\n`}
+   out+=`• ${x.name} (${x.mins} min) — ${x.score>=5?'High':x.score>=4?'Medium':'Low'} priority\n`; remaining-=x.mins;
+ });
+ out+=`\nTIME OPTIMIZATION\n• Complete high-urgency/high-importance work first.\n• Group similar communication tasks together.\n• Use focused 45–60 minute work blocks with short breaks.\n• Keep 15–20% of available time as buffer for unexpected work.\n• Re-plan immediately when a deadline or task changes.`;
+ document.getElementById('taskOutput').innerText=out;
+}
+</script>
+</body>
+</html>
